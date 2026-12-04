@@ -942,15 +942,13 @@ func TestSearchVerifyNodeAncestorLockfileNeedsWorkspaceMembership(t *testing.T) 
 			wantCommand: "cd tools/scratch && yarn test",
 		},
 		{
-			// Yarn globs with micromatch, so brace expansion is a valid pattern that path.Match
-			// reads as literal text. A pattern this cannot express must not be read as a decline.
-			name:        "brace expansion is not answered, so the manager is kept",
+			name:        "a brace alternative includes the workspace",
 			rootPackage: `{"name":"root","workspaces":["{packages,tools}/*"]}`,
 			leaf:        "tools/scratch",
 			wantCommand: "cd tools/scratch && yarn test",
 		},
 		{
-			name:        "an extglob group is not answered either",
+			name:        "an unsupported extglob keeps the workspace manager",
 			rootPackage: `{"name":"root","workspaces":["+(packages|tools)/*"]}`,
 			leaf:        "tools/scratch",
 			wantCommand: "cd tools/scratch && yarn test",

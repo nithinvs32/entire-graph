@@ -1581,12 +1581,8 @@ func searchVerifyNodeWorkspacePatterns(raw json.RawMessage) ([]string, bool) {
 // segment. `**` spans any number of segments; everything else is `path.Match` within one segment, so
 // `packages/*` reaches `packages/api` and not `packages/api/plugin`.
 //
-// A pattern this cannot express MATCHES, which is what keeps the check on its permissive side. Yarn
-// globs its workspaces with micromatch, whose language is larger than `path.Match`'s: brace
-// expansion (`{packages,tools}/*`) and the extglob groups are ordinary characters here, so a covered
-// package would silently fail to match and be handed `npm test` — the one outcome a Plug'n'Play
-// project cannot run. Not answering is the honest result for a pattern in a language this does not
-// read, and not answering means leaving the command as it was.
+// Brace alternatives are expanded before matching. For other micromatch constructs this cannot
+// interpret (such as extglobs), keep the workspace manager: a Plug'n'Play member cannot use npm.
 func searchVerifyNodeWorkspaceMatches(pattern string, segments []string) bool {
 	if !strings.ContainsAny(pattern, "{}") {
 		return searchVerifyNodeWorkspaceMatchesExpanded(pattern, segments)
